@@ -7,8 +7,10 @@ class DataLoader:
     def __init__(self, cache_dir: Path = CACHE_DIR):
         self.cache_dir = Path(cache_dir)
 
-    def load_player_innings(() -> pd.DataFrame:
-        pass
+    def load_player_innings(self) -> pd.DataFrame:
+        if (self.cache_dir / "player_innings.parquet").exists():
+            return pd.read_parquet(self.cache_dir / "player_innings.parquet")
+        return pd.DataFrame()
 
     @staticmethod
     def load_cache_data(cache_dir: Path = CACHE_DIR):

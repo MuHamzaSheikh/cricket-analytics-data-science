@@ -1,0 +1,61 @@
+[
+  {
+    "run_id": "run_1790700879_random_forest",
+    "experiment_name": "Cricket Match Outcome Prediction",
+    "model_type": "Random Forest",
+    "timestamp": "2026-09-29 21:54:39",
+    "hyperparameters": {
+      "random_state": 42,
+      "n_estimators": 100
+    },
+    "metrics": {
+      "accuracy": 0.7705,
+      "brier_score": 0.1571,
+      "log_loss": 0.4811
+    },
+    "feature_names": [
+      "format_enc",
+      "country_enc",
+      "opponent_enc",
+      "home_away_enc",
+      "year",
+      "team_win_rate",
+      "team_batting_average",
+      "team_batting_rpo",
+      "team_bowling_average",
+      "team_bowling_rpo",
+      "team_high_score",
+      "team_low_score",
+      "opp_win_rate",
+      "opp_batting_average",
+      "opp_batting_rpo",
+      "opp_bowling_average",
+      "opp_bowling_rpo",
+      "opp_high_score",
+      "opp_low_score",
+      "head_to_head_win_rate",
+      "team_win_pct_last_5",
+      "opp_win_pct_last_5"
+    ],
+    "model_path": "models\\run_1790700879_random_forest\\model.joblib",
+    "pipeline_path": "models\\run_1790700879_random_forest\\pipeline.joblib"
+  },
+  {
+    "run_id": "run_1790701148_testmodel",
+    "experiment_name": "Unit Test Run",
+    "model_type": "TestModel",
+    "timestamp": "2026-09-29 21:59:08",
+    "hyperparameters": {
+      "param": 1
+    },
+    "metrics": {
+      "acc": 0.9
+    },
+    "feature_names": [
+      "f1",
+      "f2"
+    ],
+    "model_path": "models\\run_1790701148_testmodel\\model.joblib",
+    "pipeline_path": "models\\run_1790701148_testmodel\\pipeline.joblib"
+  }
+]

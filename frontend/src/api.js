@@ -43,5 +43,26 @@ export const api = {
       `/players?format=${encodeURIComponent(format)}&country=${encodeURIComponent(country)}&query=${encodeURIComponent(query)}`
     ),
   playerProfile: (playerName, format = "All") =>
-    request(`/players/${encodeURIComponent(playerName)}?format=${encodeURIComponent(format)}`)
+    request(`/players/${encodeURIComponent(playerName)}?format=${encodeURIComponent(format)}`),
+  modelComparison: () => request("/model/comparison"),
+  modelExplain: (format = "ODI", teamA = "India", teamB = "Australia") =>
+    request(`/model/explain?format=${encodeURIComponent(format)}&team_a=${encodeURIComponent(teamA)}&team_b=${encodeURIComponent(teamB)}`),
+  modelDrift: () => request("/model/drift"),
+  modelExperiments: () => request("/model/experiments"),
+  predictLive: async (payload) => {
+    let response;
+    try {
+      response = await fetch(`${API_BASE}/predict/live`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (error) {
+      throw new Error("Unable to reach Python API for live prediction.");
+    }
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+    return response.json();
+  }
 };

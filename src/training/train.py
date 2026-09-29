@@ -13,7 +13,7 @@ from src.experiments.experiment_tracker import ExperimentTracker
 
 def train_and_evaluate_pipeline():
     print("=" * 70)
-    print(" 🏏 CRICKET ANALYTICS - END-TO-END ML PIPELINE & EVALUATION")
+    print(" CRICKET ANALYTICS - END-TO-END ML PIPELINE & EVALUATION")
     print("=" * 70)
 
     # 1. Load Data
@@ -46,7 +46,7 @@ def train_and_evaluate_pipeline():
         print(f"{item['model_name']:<24} | {item['accuracy']:<8.4f} | {item['precision']:<9.4f} | {item['recall']:<6.4f} | {item['f1_score']:<6.4f} | {item['roc_auc']:<7.4f} | {item['brier_score']:<6.4f}")
 
     print("-" * 75)
-    print(f"⭐ BEST MODEL: {comparison_report['best_model']} (Accuracy: {comparison_report['best_accuracy']*100:.2f}%)")
+    print(f" BEST MODEL: {comparison_report['best_model']} (Accuracy: {comparison_report['best_accuracy']*100:.2f}%)")
 
     # 4. Calibration Report
     print("\n[4/6] Evaluating Probability Calibration...")

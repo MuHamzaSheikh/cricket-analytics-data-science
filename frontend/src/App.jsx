@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { Scoreboard } from "./Scoreboard";
+import { ModelAnalytics } from "./ModelAnalytics";
 
 const navItems = [
   { key: "dashboard", label: "Dashboard" },
   { key: "scoreboard", label: "🔴 Live Scoreboard" },
+  { key: "analytics", label: "🤖 ML & SHAP Analytics" },
   { key: "predict", label: "Predictions" },
   { key: "players", label: "Players" },
   { key: "teams", label: "Teams" },
@@ -184,6 +186,7 @@ function App() {
         <section className="page-scroll">
           {page === "dashboard" && <DashboardPage meta={meta} dashboard={dashboard} />}
           {page === "scoreboard" && <Scoreboard />}
+          {page === "analytics" && <ModelAnalytics />}
           {page === "predict" && (
             <PredictPage
               predictFormat={predictFormat}

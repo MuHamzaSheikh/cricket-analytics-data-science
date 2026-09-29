@@ -1,0 +1,18 @@
+{
+  "run_id": "run_1790701148_testmodel",
+  "experiment_name": "Unit Test Run",
+  "model_type": "TestModel",
+  "timestamp": "2026-09-29 21:59:08",
+  "hyperparameters": {
+    "param": 1
+  },
+  "metrics": {
+    "acc": 0.9
+  },
+  "feature_names": [
+    "f1",
+    "f2"
+  ],
+  "model_path": "models\\run_1790701148_testmodel\\model.joblib",
+  "pipeline_path": "models\\run_1790701148_testmodel\\pipeline.joblib"
+}

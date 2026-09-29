@@ -13,7 +13,7 @@ class ExperimentTracker:
         if not self.registry_file.exists():
             self._save_registry([])
 
-    def _load_registry((self) -> list:
+    def _load_registry(self) -> list:
         try:
             with open(self.registry_file, "r") as f:
                 return json.load(f)
