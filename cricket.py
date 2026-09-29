@@ -1,3 +1,4 @@
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 import warnings
@@ -9,6 +10,9 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
 
 warnings.filterwarnings("ignore")
+
+sys.modules.setdefault("backend", sys.modules[__name__])
+sys.modules.setdefault("backend.cricket", sys.modules[__name__])
 
 
 DATA_DIR = Path(r"c:\Users\HP\Downloads\archive (12)\Cricket statsguru-data")
@@ -69,6 +73,11 @@ def normalize_name(text):
 
 def to_numeric(series):
     return pd.to_numeric(series, errors="coerce")
+
+
+def format_dates_safe(series, fmt="%Y-%m-%d"):
+    dt_series = pd.to_datetime(series, errors="coerce")
+    return dt_series.apply(lambda d: d.strftime(fmt) if pd.notna(d) else "")
 
 
 def overs_to_balls(overs_value):
@@ -187,11 +196,39 @@ class CricketAnalyticsEngine:
             self.available_teams = meta["available_teams"]
             self.available_players = meta["available_players"]
             self.team_strength_lookup = meta["team_strength_lookup"]
-            self.model_features = meta["model_features"]
-            self.match_model = joblib.load(CACHE_DIR / "match_model.joblib")
-            self.model_format_encoder = joblib.load(CACHE_DIR / "format_encoder.joblib")
-            self.model_team_encoder = joblib.load(CACHE_DIR / "team_encoder.joblib")
-            self.model_home_encoder = joblib.load(CACHE_DIR / "home_encoder.joblib")
+            self.model_features = [
+                "format_enc",
+                "country_enc",
+                "opponent_enc",
+                "home_away_enc",
+                "year",
+                "team_win_rate",
+                "team_batting_average",
+                "team_batting_rpo",
+                "team_bowling_average",
+                "team_bowling_rpo",
+                "team_high_score",
+                "team_low_score",
+                "opp_win_rate",
+                "opp_batting_average",
+                "opp_batting_rpo",
+                "opp_bowling_average",
+                "opp_bowling_rpo",
+                "opp_high_score",
+                "opp_low_score",
+                "head_to_head_win_rate",
+            ]
+            if (CACHE_DIR / "match_model.joblib").exists():
+                self.match_model = joblib.load(CACHE_DIR / "match_model.joblib")
+                self.model_format_encoder = joblib.load(CACHE_DIR / "format_encoder.joblib")
+                self.model_team_encoder = joblib.load(CACHE_DIR / "team_encoder.joblib")
+                self.model_home_encoder = joblib.load(CACHE_DIR / "home_encoder.joblib")
+            else:
+                self._train_match_model()
+                joblib.dump(self.match_model, CACHE_DIR / "match_model.joblib")
+                joblib.dump(self.model_format_encoder, CACHE_DIR / "format_encoder.joblib")
+                joblib.dump(self.model_team_encoder, CACHE_DIR / "team_encoder.joblib")
+                joblib.dump(self.model_home_encoder, CACHE_DIR / "home_encoder.joblib")
             return True
         except Exception:
             return False
@@ -547,10 +584,15 @@ class CricketAnalyticsEngine:
         model_df = model_df.merge(own_stats, left_on=["format", "country"], right_on=["format", "team_name"], how="left")
         model_df = model_df.merge(opp_stats, on=["format", "opponent"], how="left")
         model_df["year"] = model_df["date"].dt.year.fillna(0)
-        model_df["head_to_head_win_rate"] = model_df.apply(
-            lambda row: self._head_to_head_rate(row["format"], row["country"], row["opponent"]),
-            axis=1,
+        h2h = (
+            self.team_results.groupby(["format", "country", "opponent"])["won_flag"]
+            .mean()
+            .reset_index()
+            .rename(columns={"won_flag": "head_to_head_win_rate"})
         )
+        h2h["head_to_head_win_rate"] = h2h["head_to_head_win_rate"] * 100
+        model_df = model_df.merge(h2h, on=["format", "country", "opponent"], how="left")
+        model_df["head_to_head_win_rate"] = model_df["head_to_head_win_rate"].fillna(50.0)
 
         self.model_format_encoder = LabelEncoder()
         self.model_team_encoder = LabelEncoder()
@@ -761,7 +803,7 @@ class CricketAnalyticsEngine:
         )
 
         recent = innings.sort_values("date", ascending=False).head(15).copy()
-        recent["date"] = recent["date"].dt.strftime("%Y-%m-%d")
+        recent["date"] = format_dates_safe(recent["date"])
 
         return {
             "profile": profile,
@@ -825,7 +867,7 @@ class CricketAnalyticsEngine:
         by_ground = by_ground.sort_values(["matches", "win_rate"], ascending=[False, False])
 
         recent = results.sort_values("date", ascending=False).head(15).copy()
-        recent["date"] = recent["date"].dt.strftime("%Y-%m-%d")
+        recent["date"] = format_dates_safe(recent["date"])
 
         return {
             "profile": summary.sort_values("format"),
